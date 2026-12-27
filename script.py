@@ -4,7 +4,7 @@ from currencies import Currency
 import numbr
 
 
-
+# dictionary storing the currency codes as keys, and the currency codes as well as the full name as values.
 currencies = {
     "AED": ["AED", "UNITED ARAB EMIRATES DIRHAM"],
     "AFN": ["AFN", "AFGHAN AFGHANI"],
@@ -125,32 +125,54 @@ currencies = {
     "ZMW": ["ZMW", "ZAMBIAN KWACHA"]
 }
 
-
-
+# function that will ask the user what currency are they using, and it will run until the program receives a valid currency.
 def get_currency():
     while True:
         selected_currency = input('What currency are you using? ').strip().upper()
-        if any(selected_currency in val for val in currencies.values()):     
+        if any(selected_currency in val for val in currencies.values()): 
+            # iterate thorugh currency dictionary
             for currency_code in currencies:
+                # if the currency written by the user is found, print the currency and return its currecy code(ex: USD)
                 if selected_currency in currencies[currency_code]:
                     print(f'You are using {currencies[currency_code][1]}')
-                    return False
+                    return currencies[currency_code][0]
                 else:
                     pass
         else:
             print('Please type a valid currency')   
 
+# set up the currency variable to be able to use the currency module
+currency = Currency(get_currency())
 
-selected_currency = get_currency()
 
+# function that will ask the user for his/her income and expenses excluding the debt payment
+def get_income_and_expenses():
+    while True:
+        try:
+            income = int(input("What's your income? "))
+        except ValueError:
+            print("Please enter a whole number.")
+        else:
+            break
 
+    while True:
+        try:
+            expenses = int(input("How high are your expenses, excluding debt payments? "))
+        except ValueError:
+                print("Please enter a whole number.")
+        else:
+            break
+    return income, expenses
 
-income = int(input("What's your income? "))
-expenses = int(input("How high are your expenses, excluding debt payments? "))
+income, expenses = get_income_and_expenses()
+
 discretionary_income = income - expenses
-if discretionary_income < 1:
+if discretionary_income <= 0:
     print("You don't have enough money to pay your debt off. You have to either increase your income or lower your expenses.")
-    print(f"At the end of each month, you are left with a negative balance of {currency.get_money_format(discretionary_income)}")
+    if discretionary_income < 0:
+        print(f"At the end of the month, you are left with a negative balance of {currency.get_money_format(abs(discretionary_income))}.")
+    elif discretionary_income == 0:
+        print(f"At the end of the month, you are left with a balance of {currency.get_money_format(discretionary_income)}.")
     quit()
 
 quit()
